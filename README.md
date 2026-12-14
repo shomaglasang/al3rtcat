@@ -1,6 +1,16 @@
 # Al3rtCat
 
-IoT telemetry, device-management, dashboard, and alert-notification platform built with Flutter, PHP/PDO, MySQL, MQTT, and Go workers.
+Al3rtCat is an IoT telemetry, device-management, dashboard, and alert-notification platform primarily designed to integrate with LoRaWAN sensors and devices through ChirpStack. It provides a central interface for monitoring sensor data, managing device fleets, and responding to actionable events.
+
+## Common LoRaWAN applications
+
+Al3rtCat can support applications such as:
+
+1. **Smart parking systems** — parking-space occupancy, vehicle detection, and gate or barrier status.
+2. **Environmental monitoring** — temperature, humidity, air quality, CO₂, noise, and flood detection.
+3. **Smart buildings and facilities** — room occupancy, energy usage, water leaks, lighting, and HVAC monitoring.
+4. **Agriculture and livestock monitoring** — soil moisture, weather conditions, irrigation, animal location, and asset health.
+5. **Industrial and asset monitoring** — equipment condition, tank levels, cold-chain temperatures, asset tracking, and predictive-maintenance signals.
 
 ## Architecture
 
