@@ -1,0 +1,10 @@
+# AlertCat global SMTP notification settings.
+# Mount the real file as /etc/alertcat/notification.conf in the worker container.
+# Keep this file private; smtp_password is a credential.
+
+smtp_host=smtp.example.com
+smtp_port=587
+smtp_tls=true
+smtp_authentication=true
+smtp_username=alertcat@example.com
+smtp_password=replace-with-smtp-password

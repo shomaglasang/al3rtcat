@@ -1,0 +1,22 @@
+user alertcat_gateway
+topic readwrite application/+/device/+/event/#
+topic write application/+/device/+/command/#
+topic readwrite gateway/+/#
+topic readwrite as923/gateway/+/#
+
+user chirpstack
+topic readwrite gateway/#
+topic readwrite application/#
+topic readwrite as923/gateway/#
+topic readwrite $share/chirpstack/as923/gateway/#
+
+user alertcat_worker
+topic read application/+/device/+/event/up
+topic write event/backend/device/+/datapoint/+/change
+topic write event/backend/device/+/datapoint/+/online
+
+user alertcat_event_manager
+topic read event/+/device/+/datapoint/+/+
+
+user alertcat_watchdog
+topic write event/backend/device/+/datapoint/+/offline

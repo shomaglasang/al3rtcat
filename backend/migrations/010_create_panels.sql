@@ -1,0 +1,17 @@
+USE `al3rtcat`;
+
+CREATE TABLE IF NOT EXISTS panels (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  owner_id BIGINT UNSIGNED NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  description VARCHAR(200) NULL,
+  status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
+  max_rows INT UNSIGNED NOT NULL DEFAULT 1,
+  max_columns INT UNSIGNED NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_panels_owner (owner_id),
+  KEY idx_panels_name (name),
+  CONSTRAINT fk_panels_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

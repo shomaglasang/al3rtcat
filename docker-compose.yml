@@ -1,0 +1,171 @@
+services:
+    web:
+        image: nginx:alpine
+        volumes:
+            - "./etc/nginx/default.conf:/etc/nginx/conf.d/default.conf"
+            - "./etc/ssl:/etc/ssl"
+            - "./web:/var/www/html"
+            - "./etc/nginx/default.template.conf:/etc/nginx/conf.d/default.template"
+        ports:
+            - "4080:80"
+        environment:
+            - NGINX_HOST=${NGINX_HOST}
+        command: /bin/sh -c "envsubst '$$NGINX_HOST' < /etc/nginx/conf.d/default.template > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+        restart: always
+        depends_on:
+            - php_al3rtcat
+            - mysqldb_al3rtcat
+        networks:
+            - evenio
+    php_al3rtcat:
+        # image: nanoninja/php-fpm:${PHP_VERSION}
+        # image: php:8.3-fpm
+        build:
+          context: .
+          dockerfile: Dockerfile
+        container_name: php_al3rtcat
+        restart: always
+        volumes:
+            - "./etc/php/php.ini:/usr/local/etc/php/conf.d/php.ini"
+            - "./web:/var/www/html"
+            - "./configuration/alertcat/notification.conf:/etc/alertcat/notification.conf:ro"
+        networks:
+            - evenio
+    mysqldb_al3rtcat:
+        image: mysql:${MYSQL_VERSION}
+        container_name: mysqldb_al3rtcat
+        restart: always
+        env_file:
+            - ".env"
+        environment:
+            - MYSQL_DATABASE=${MYSQL_DATABASE}
+            - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+            - MYSQL_USER=${MYSQL_USER}
+            - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+        ports:
+            - "9991:3306"
+        volumes:
+            - "./data/db/mysql:/var/lib/mysql"
+        networks:
+            - evenio
+
+    mosquitto:
+        image: eclipse-mosquitto:2
+        container_name: mosquitto_al3rtcat
+        restart: unless-stopped
+        ports:
+            - "8883:8883"
+        volumes:
+            - "./configuration/mosquitto:/mosquitto/config"
+            - "./data/mosquitto:/mosquitto/data"
+            - "./logs/mosquitto:/mosquitto/log"
+        networks:
+            - evenio
+
+    postgres_chirpstack:
+        image: postgres:14-alpine
+        container_name: postgres_chirpstack
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: chirpstack
+            POSTGRES_PASSWORD: ${CHIRPSTACK_POSTGRES_PASSWORD}
+            POSTGRES_DB: chirpstack
+        volumes:
+            - "./data/db/chirpstack-postgres:/var/lib/postgresql/data"
+        networks:
+            - evenio
+
+    redis_chirpstack:
+        image: redis:7-alpine
+        container_name: redis_chirpstack
+        restart: unless-stopped
+        command: redis-server --save 300 1 --save 60 100 --appendonly no
+        volumes:
+            - "./data/db/chirpstack-redis:/data"
+        networks:
+            - evenio
+
+    chirpstack:
+        image: chirpstack/chirpstack:4
+        container_name: chirpstack
+        restart: unless-stopped
+        command:
+            - "-c"
+            - "/etc/chirpstack"
+        volumes:
+            - "./configuration/chirpstack:/etc/chirpstack"
+        environment:
+            MQTT_BROKER_HOST: mosquitto
+            REDIS_HOST: redis_chirpstack
+            POSTGRESQL_HOST: postgres_chirpstack
+        depends_on:
+            - mosquitto
+            - redis_chirpstack
+            - postgres_chirpstack
+        ports:
+            - "8080:8080"
+        networks:
+            - evenio
+
+    chirpstack_gateway_bridge:
+        image: chirpstack/chirpstack-gateway-bridge:4
+        container_name: chirpstack_gateway_bridge
+        restart: unless-stopped
+        ports:
+            - "1700:1700/udp"
+        environment:
+            INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE: "as923/gateway/{{ .GatewayID }}/event/{{ .EventType }}"
+            INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE: "as923/gateway/{{ .GatewayID }}/state/{{ .StateType }}"
+            INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE: "as923/gateway/{{ .GatewayID }}/command/#"
+        volumes:
+            - "./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge"
+        depends_on:
+            - mosquitto
+        networks:
+            - evenio
+
+    alertcat_worker:
+        build: ./worker-go
+        container_name: alertcat_worker
+        restart: unless-stopped
+        env_file:
+            - ./worker-go/.env
+        volumes:
+            - "./configuration/alertcat/notification.conf:/etc/alertcat/notification.conf:ro"
+        depends_on:
+            - mosquitto
+            - mysqldb_al3rtcat
+        networks:
+            - evenio
+
+    event_manager:
+        build: ./event-manager
+        container_name: event_manager
+        restart: unless-stopped
+        env_file:
+            - ./event-manager/.env
+        volumes:
+            - "./configuration/alertcat/notification.conf:/etc/alertcat/notification.conf:ro"
+        depends_on:
+            - mosquitto
+            - mysqldb_al3rtcat
+        networks:
+            - evenio
+
+    watchdog:
+        build: ./watchdog
+        container_name: alertcat_watchdog
+        restart: unless-stopped
+        env_file:
+            - ./watchdog/.env
+        depends_on:
+            - mosquitto
+            - mysqldb_al3rtcat
+        networks:
+            - evenio
+
+networks:
+    evenio:
+        name: evenio
+        external: true
+
