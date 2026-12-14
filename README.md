@@ -12,6 +12,34 @@ Al3rtCat can support applications such as:
 4. **Agriculture and livestock monitoring** — soil moisture, weather conditions, irrigation, animal location, and asset health.
 5. **Industrial and asset monitoring** — equipment condition, tank levels, cold-chain temperatures, asset tracking, and predictive-maintenance signals.
 
+## Screenshots
+
+### Main page
+
+![Main page](docs/images/al3rtcat-page.png)
+
+### Dashboards
+
+![Dashboard](docs/images/al3rtcat-dashboard1.png)
+
+![Dashboard with additional panels](docs/images/al3rtcat-dashboard2.png)
+
+### Public Dashboards
+
+![Public dashboard](docs/images/al3rtcat-public-dashboard.png)
+
+### Devices
+
+![Devices](docs/images/al3rtcat-devices1.png)
+
+### Datapoints
+
+![Datapoints](docs/images/al3rtcat-datapoints1.png)
+
+### Alert History
+
+![Alert history](docs/images/al3rtcat-alerts1.png)
+
 ## Architecture
 
 ```text
